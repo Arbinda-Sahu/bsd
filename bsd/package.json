@@ -1,0 +1,14 @@
+{
+  "name": "bhojpuri-samaaj-dhakuakhana",
+  "private": true,
+  "scripts": { "postinstall": "prisma generate", "dev": "next dev", "build": "prisma generate && next build", "start": "next start", "seed": "tsx prisma/seed.ts", "typecheck": "tsc --noEmit" },
+  "prisma": { "seed": "tsx prisma/seed.ts" },
+  "dependencies": {
+    "@prisma/client": "^5.22.0", "bcryptjs": "^2.4.3", "html2canvas": "^1.4.1", "jose": "^5.9.6",
+    "jspdf": "^2.5.2", "next": "^14.2.18", "razorpay": "^2.9.5", "react": "^18.3.1", "react-dom": "^18.3.1", "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6", "@types/node": "^20", "@types/react": "^18", "autoprefixer": "^10", "postcss": "^8",
+    "prisma": "^5.22.0", "tailwindcss": "^3.4", "tsx": "^4.19.0", "typescript": "^5"
+  }
+}

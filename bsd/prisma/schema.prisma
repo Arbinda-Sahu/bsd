@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+enum MemberStatus {
+  PENDING_APPROVAL
+  APPROVED_UNPAID
+  ACTIVE
+  REJECTED
+}
+
+enum DueStatus {
+  UNPAID
+  PAID
+}
+
+enum PaymentType {
+  ENROLLMENT
+  MONTHLY_RENEWAL
+}
+
+enum PaymentMode {
+  ONLINE_RAZORPAY
+  OFFLINE_CASH
+}
+
+model Member {
+  id String @id @default(cuid())
+  applicationNo String @unique
+  membershipCode String? @unique
+  fullName String
+  guardianName String
+  mobile String @unique
+  email String?
+  address String
+  dob DateTime
+  bloodGroup String
+  photoUrl String?
+  passwordHash String
+  role Role @default(MEMBER)
+  status MemberStatus @default(PENDING_APPROVAL)
+  rejectionReason String?
+  approvedAt DateTime?
+  createdAt DateTime @default(now())
+  dues MonthlyDue[]
+  payments Payment[] @relation("MemberPayments")
+  recorded Payment[] @relation("AdminRecorded")
+  @@index([status])
+}
+
+model MonthlyDue {
+  id String @id @default(cuid())
+  memberId String
+  member Member @relation(fields: [memberId], references: [id])
+  month Int
+  year Int
+  amount Decimal @db.Decimal(10,2)
+  status DueStatus @default(UNPAID)
+  paymentId String?
+  payment Payment? @relation(fields: [paymentId], references: [id])
+  createdAt DateTime @default(now())
+  @@unique([memberId, month, year])
+  @@index([year, month, status])
+}
+
+model Payment {
+  id String @id @default(cuid())
+  receiptNo String @unique
+  memberId String
+  member Member @relation("MemberPayments", fields: [memberId], references: [id])
+  paymentType PaymentType
+  amount Decimal @db.Decimal(10,2)
+  paymentMode PaymentMode
+  razorpayOrderId String?
+  razorpayPaymentId String? @unique
+  razorpaySignature String?
+  recordedByAdminId String?
+  recordedBy Member? @relation("AdminRecorded", fields: [recordedByAdminId], references: [id])
+  paidAt DateTime @default(now())
+  dues MonthlyDue[]
+  @@index([memberId])
+  @@index([paidAt])
+}
+
+model Event {
+  id String @id @default(cuid())
+  title String
+  eventDate DateTime
+  venue String
+  organizerName String
+  totalCollected Decimal @db.Decimal(12,2) @default(0)
+  expenseDetails String?
+  description String?
+  bannerUrl String?
+  isPublished Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SystemSetting {
+  id Int @id @default(1)
+  enrollmentFee Decimal @db.Decimal(10,2) @default(500)
+  monthlyFee Decimal @db.Decimal(10,2) @default(100)
+  updatedAt DateTime @updatedAt
+}

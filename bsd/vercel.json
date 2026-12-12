@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/admin/generate-dues",
-      "schedule": "0 0 1 * *"
-    }
-  ]
-}
